@@ -120,6 +120,55 @@
       <h2 id="history-title">Assessment history</h2>
       <button type="button" class="quiet" id="btn-history">Refresh</button>
     </div>
+
+    <div class="history-stats" aria-label="Recent assessment statistics">
+      <article>
+        <span>Recent assessments</span>
+        <strong id="stat-count">--</strong>
+      </article>
+      <article>
+        <span>Flagged assessments</span>
+        <strong id="stat-flagged">--</strong>
+      </article>
+      <article>
+        <span>Not flagged</span>
+        <strong id="stat-clear">--</strong>
+      </article>
+      <article>
+        <span>Mean recorded latency</span>
+        <strong id="stat-latency">--</strong>
+      </article>
+    </div>
+    <p class="history-scope">
+      Statistics are based on the latest 10 retrieved records,
+      not all-time activity or disease prevalence.
+    </p>
+
+    <div class="history-controls">
+      <div>
+        <label for="history-disease">Disease module</label>
+        <select id="history-disease">
+          <option value="all">All diseases</option>
+          <option value="diabetes">Diabetes</option>
+          <option value="heart">Heart Disease</option>
+          <option value="breast">Breast Cancer</option>
+        </select>
+      </div>
+      <div>
+        <label for="history-status">Screening status</label>
+        <select id="history-status">
+          <option value="all">All statuses</option>
+          <option value="flagged">Flagged</option>
+          <option value="clear">Not flagged</option>
+        </select>
+      </div>
+      <button type="button" id="btn-export-csv">
+        Export filtered CSV
+      </button>
+    </div>
+    <p id="history-filter-count" class="history-scope"
+       aria-live="polite"></p>
+
     <div class="table-wrap">
       <table>
         <thead><tr><th>Time (UTC)</th><th>Module</th><th>Risk estimate</th><th>Screening flag</th><th>Model</th><th>Latency</th></tr></thead>

@@ -193,3 +193,77 @@ def test_editing_input_clears_previous_result(page):
     page.fill("#f-Age", "35")
 
     assert page.locator(".risk-number").count() == 0
+
+
+
+def test_assessment_report_opens(page):
+    predict_example(page, "diabetes")
+
+    with page.expect_popup() as popup_info:
+        page.click("#btn-report")
+
+    report = popup_info.value
+    report.wait_for_selector("h1")
+
+    text = report.locator("body").inner_text()
+
+    assert "Diabetes Assessment Report" in text
+    assert "49.4%" in text
+    assert "Submitted measurements" in text
+    assert "Individual model explanations" in text
+    assert "Flagged for follow-up" in text
+    assert "not a medical diagnosis" in text
+
+    report.close()
+
+
+def test_history_disease_filter(page):
+    predict_example(page, "breast")
+    page.click("#btn-history")
+    page.wait_for_selector("#history-body tr")
+
+    page.select_option("#history-disease", "breast")
+
+    rows = page.locator("#history-body tr")
+
+    assert rows.count() > 0
+
+    for row in rows.all():
+        assert row.locator("td").nth(1).inner_text() == "Breast Cancer"
+
+
+def test_history_statistics_are_consistent(page):
+    predict_example(page, "heart")
+    page.click("#btn-history")
+    page.wait_for_selector("#history-body tr")
+
+    count = int(page.locator("#stat-count").inner_text())
+    flagged = int(page.locator("#stat-flagged").inner_text())
+    clear = int(page.locator("#stat-clear").inner_text())
+
+    assert count > 0
+    assert count <= 10
+    assert flagged + clear == count
+
+
+def test_filtered_history_csv_download(page):
+    import csv
+
+    predict_example(page, "heart")
+    page.click("#btn-history")
+    page.wait_for_selector("#history-body tr")
+
+    page.select_option("#history-disease", "heart")
+
+    with page.expect_download() as download_info:
+        page.click("#btn-export-csv")
+
+    download = download_info.value
+
+    assert download.suggested_filename.endswith(".csv")
+
+    with open(download.path(), encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+
+    assert rows
+    assert all(row["Disease"] == "Heart Disease" for row in rows)

@@ -303,6 +303,298 @@
   }
 
 
+
+  // MediPredict AI: printable assessment report.
+  function printAssessmentReport(r) {
+    const module = state.current;
+    const payload = collect();
+
+    const escape = (value) => String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    const reference = "MP-" + (
+      typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : Date.now().toString(36)
+    ).toUpperCase();
+
+    const measurements = module.features.map((f) => {
+      const raw = payload[f.name];
+      const choice = (f.choices || []).find(
+        (c) => Number(c.value) === raw
+      );
+      const value = raw === undefined
+        ? "Not provided"
+        : (choice ? choice.label : raw);
+
+      return `<tr>
+        <td>${escape(f.label)}</td>
+        <td>${escape(value)} ${raw !== undefined
+          ? escape(f.unit || "") : ""}</td>
+      </tr>`;
+    }).join("");
+
+    const factors = (r.top_factors || []).map((f) => `
+      <tr>
+        <td>${escape(f.label)}</td>
+        <td>${escape(f.display_value)}</td>
+        <td>${f.effect_pp > 0 ? "+" : ""}
+            ${escape(f.effect_pp.toFixed(1))} pp</td>
+      </tr>
+    `).join("");
+
+    const warnings = (r.warnings || []).map(
+      (w) => `<li>${escape(w)}</li>`
+    ).join("");
+
+    const metrics = module.metrics.test;
+    const flagged = r.screening_flag
+      ? "Flagged for follow-up" : "Not flagged";
+
+    const report = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MediPredict AI - ${escape(reference)}</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, sans-serif;
+    color: #173342;
+    font-size: 11px;
+    line-height: 1.5;
+    max-width: 760px;
+    margin: 20px auto;
+  }
+  header {
+    border-bottom: 4px solid #087f82;
+    padding-bottom: 15px;
+    margin-bottom: 18px;
+  }
+  .brand {
+    color: #087f82;
+    font-size: 25px;
+    font-weight: bold;
+  }
+  h1 { font-size: 21px; margin: 15px 0 5px; }
+  h2 { font-size: 14px; color: #065d63; }
+  .muted { color: #526779; }
+  .score {
+    border: 1px solid #ccdce0;
+    background: #f0f7f8;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .number {
+    font-size: 36px;
+    font-weight: bold;
+    color: #087f82;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .card {
+    border: 1px solid #dce5ec;
+    padding: 10px;
+    border-radius: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+  th, td {
+    border-bottom: 1px solid #dce5ec;
+    padding: 6px 8px;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  th { background: #edf3f7; }
+  tr { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  .notice {
+    border-left: 3px solid #c69220;
+    padding: 10px;
+    background: #fff6df;
+    margin-top: 15px;
+  }
+  footer {
+    border-top: 1px solid #dce5ec;
+    margin-top: 20px;
+    padding-top: 10px;
+    color: #526779;
+  }
+  .print-button {
+    background: #087f82;
+    color: white;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-bottom: 15px;
+  }
+  @media print {
+    body { margin: 0; }
+    .print-button { display: none; }
+    * {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+<button class="print-button" onclick="window.print()">
+  Print / Save as PDF
+</button>
+<header>
+  <div class="brand">MediPredict AI</div>
+  <div class="muted">Healthcare Intelligence</div>
+  <div>BT60 | IILM University | Final Year Capstone</div>
+</header>
+
+<h1>${escape(r.disease_name)} Assessment Report</h1>
+<p class="muted">
+  Report reference: ${escape(reference)}<br>
+  Generated (UTC): ${escape(new Date().toISOString())}
+</p>
+
+<div class="score">
+  <div>Machine learning model score</div>
+  <div class="number">${escape(pct(r.probability, 1))}</div>
+  <strong>${escape(r.label)}</strong>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <strong>Classification</strong><br>
+    ${r.prediction === 1 ? "Positive class" : "Negative class"}<br>
+    Decision threshold: ${escape(pct(r.threshold, 1))}
+  </div>
+  <div class="card">
+    <strong>Screening decision</strong><br>
+    ${escape(flagged)}<br>
+    Screening threshold:
+    ${escape(pct(r.screening_threshold, 1))}
+  </div>
+</div>
+
+<h2>Submitted measurements</h2>
+<table>
+  <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+  <tbody>${measurements}</tbody>
+</table>
+
+<h2>Individual model explanations</h2>
+<table>
+  <thead><tr>
+    <th>Feature</th><th>Value</th><th>Effect</th>
+  </tr></thead>
+  <tbody>${factors || "<tr><td colspan='3'>No factors available</td></tr>"}</tbody>
+</table>
+
+<p class="muted">
+  Effects are percentage-point changes relative to typical
+  training values. These are local sensitivity estimates,
+  not causal effects or treatment recommendations.
+</p>
+
+${warnings ? "<h2>Input reliability warnings</h2><ul>" +
+  warnings + "</ul>" : ""}
+
+<h2>Model information and held-out evaluation</h2>
+<table>
+  <tbody>
+    <tr><td>Selected model</td>
+        <td>${escape(r.model.name)}</td></tr>
+    <tr><td>Model version</td>
+        <td>${escape(r.model.version)}</td></tr>
+    <tr><td>Accuracy</td>
+        <td>${escape(pct(metrics.accuracy, 1))}</td></tr>
+    <tr><td>Recall</td>
+        <td>${escape(pct(metrics.recall, 1))}</td></tr>
+    <tr><td>ROC-AUC</td>
+        <td>${escape(metrics.roc_auc.toFixed(3))}</td></tr>
+    <tr><td>Training records</td>
+        <td>${escape(module.n_train)}</td></tr>
+    <tr><td>Held-out records</td>
+        <td>${escape(module.n_test)}</td></tr>
+    <tr><td>Inference latency</td>
+        <td>${escape(r.latency_ms.toFixed(1))} ms</td></tr>
+  </tbody>
+</table>
+
+<h2>Dataset and limitations</h2>
+<p>${escape(module.source)}</p>
+<p>${escape(module.population_note)}</p>
+
+<h2>Educational next steps</h2>
+<p>${r.screening_flag || r.prediction === 1
+  ? "Discuss the assessment and original measurements with a qualified healthcare professional."
+  : "A lower model score does not exclude disease or replace appropriate healthcare evaluation."}</p>
+
+<div class="notice">
+  <strong>Important medical disclaimer</strong>
+  <p>This report is generated by an educational machine
+  learning prototype. It is not a medical diagnosis,
+  clinically validated screening tool or treatment plan.
+  Consult a qualified healthcare professional.</p>
+  <p>Experimental threshold simulations are not included
+  in the official assessment.</p>
+</div>
+
+<footer>
+  MediPredict AI | Academic research prototype<br>
+  Contains assessment measurements. Keep this report private.
+</footer>
+</body>
+</html>`;
+
+    const popup = window.open("", "_blank");
+
+    if (!popup) {
+      alert("Please allow pop-ups to open the assessment report.");
+      return;
+    }
+
+    popup.opener = null;
+    popup.document.open();
+    popup.document.write(report);
+    popup.document.close();
+    popup.focus();
+  }
+
+  function renderReportAction(r) {
+    const button = el("button", {
+      type: "button",
+      id: "btn-report",
+      class: "report-button",
+      text: "Generate PDF assessment report"
+    });
+
+    button.addEventListener("click", () => {
+      printAssessmentReport(r);
+    });
+
+    return el("div", { class: "report-action" },
+      button,
+      el("p", {
+        class: "cap",
+        text: "Opens a printable report. Choose Save as PDF in the print dialog."
+      }));
+  }
+
+
   function renderResult(r) {
     const high = r.prediction === 1;
     const thr = r.screening_threshold;
@@ -345,23 +637,166 @@
         ...factors) : null,
       factors.length ? renderInterpretationGuide() : null,
       renderSafetyNote(r),
+      renderReportAction(r),
       r.warnings.length ? el("ul", { class: "warn" }, ...r.warnings.map((w) => el("li", { text: w }))) : null,
       el("p", { class: "foot", text: `${r.model.name}, version ${r.model.version}. Computed in ${r.latency_ms.toFixed(1)} ms.` })]);
   }
 
   // ------------------------------------------------------------------ history
-  async function loadHistory() {
-    const { ok, body } = await api("/api/history?limit=10");
-    if (!ok) return;
-    const rows = body.items.map((h) => el("tr", {},
-      el("td", { text: h.created_at.replace("T", " ").replace("+00:00", "") }),
-      el("td", { text: (state.modules.find((m) => m.key === h.disease) || { name: h.disease }).name }),
+
+  let recentHistory = [];
+
+  function filteredHistory() {
+    const disease = $("history-disease").value;
+    const status = $("history-status").value;
+
+    return recentHistory.filter((h) => {
+      const diseaseMatches =
+        disease === "all" || h.disease === disease;
+
+      const statusMatches =
+        status === "all" ||
+        (status === "flagged" && h.screening_flag) ||
+        (status === "clear" && !h.screening_flag);
+
+      return diseaseMatches && statusMatches;
+    });
+  }
+
+  function historyDiseaseName(h) {
+    return (state.modules.find(
+      (m) => m.key === h.disease
+    ) || { name: h.disease }).name;
+  }
+
+  function renderHistoryStats() {
+    const total = recentHistory.length;
+    const flagged = recentHistory.filter(
+      (h) => h.screening_flag
+    ).length;
+
+    const average = total
+      ? recentHistory.reduce(
+          (sum, h) => sum + h.latency_ms, 0
+        ) / total
+      : null;
+
+    $("stat-count").textContent = String(total);
+    $("stat-flagged").textContent = String(flagged);
+    $("stat-clear").textContent = String(total - flagged);
+
+    $("stat-latency").textContent =
+      average === null ? "N/A" : average.toFixed(1) + " ms";
+  }
+
+  function renderFilteredHistory() {
+    const items = filteredHistory();
+
+    const rows = items.map((h) => el("tr", {},
+      el("td", {
+        text: h.created_at.replace("T", " ").replace("+00:00", "")
+      }),
+      el("td", { text: historyDiseaseName(h) }),
       el("td", { class: "num", text: pct(h.probability, 1) }),
-      el("td", { text: h.screening_flag ? "Flagged" : "Not flagged" }),
+      el("td", {},
+        el("span", {
+          class: h.screening_flag
+            ? "history-flagged" : "history-neutral",
+          text: h.screening_flag ? "Flagged" : "Not flagged"
+        })),
       el("td", { text: h.model_name }),
-      el("td", { class: "num", text: `${h.latency_ms.toFixed(1)} ms` })));
+      el("td", {
+        class: "num",
+        text: `${h.latency_ms.toFixed(1)} ms`
+      })));
+
     $("history-body").replaceChildren(...rows);
     $("history-empty").hidden = rows.length > 0;
+
+    $("history-empty").textContent =
+      recentHistory.length
+        ? "No assessments match the selected filters."
+        : "No predictions yet. Results appear here after you run one.";
+
+    $("history-filter-count").textContent =
+      `Showing ${items.length} of ${recentHistory.length} recent assessments`;
+
+    $("btn-export-csv").disabled = !items.length;
+  }
+
+  function exportHistoryCSV() {
+    const items = filteredHistory();
+
+    if (!items.length) return;
+
+    const encode = (value) => {
+      let text = String(value ?? "");
+
+      // Prevent spreadsheet formula injection.
+      if (/^[\s]*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text)) {
+        text = "'" + text;
+      }
+
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+
+    const rows = [
+      [
+        "Time UTC", "Disease", "Model score (%)",
+        "Screening status", "Model", "Latency (ms)"
+      ],
+      ...items.map((h) => [
+        h.created_at,
+        historyDiseaseName(h),
+        (h.probability * 100).toFixed(1),
+        h.screening_flag ? "Flagged" : "Not flagged",
+        h.model_name,
+        h.latency_ms.toFixed(1)
+      ])
+    ];
+
+    const csv = rows.map(
+      (row) => row.map(encode).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(
+      ["\ufeff", csv],
+      { type: "text/csv;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download =
+      "MediPredict-history-" +
+      new Date().toISOString().slice(0, 10) + ".csv";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function loadHistory() {
+    try {
+      const { ok, body } = await api("/api/history?limit=10");
+
+      if (!ok) {
+        $("history-filter-count").textContent =
+          "History refresh failed. Previously retrieved records may be outdated.";
+        return;
+      }
+
+      recentHistory = body.items;
+
+      renderHistoryStats();
+      renderFilteredHistory();
+    } catch (err) {
+      $("history-filter-count").textContent =
+        "Could not refresh assessment history.";
+    }
   }
 
   // ------------------------------------------------------------------ events
@@ -405,6 +840,20 @@
   $("btn-neg").addEventListener("click", () => fillForm(state.current.examples.negative.values));
   $("btn-clear").addEventListener("click", () => { fillForm({}); renderEmptyResult(); });
   $("btn-history").addEventListener("click", loadHistory);
+
+  $("history-disease").addEventListener(
+    "change", renderFilteredHistory
+  );
+
+  $("history-status").addEventListener(
+    "change", renderFilteredHistory
+  );
+
+  $("btn-export-csv").addEventListener(
+    "click", exportHistoryCSV
+  );
+
+  $("btn-export-csv").disabled = true;
 
   init();
 })();

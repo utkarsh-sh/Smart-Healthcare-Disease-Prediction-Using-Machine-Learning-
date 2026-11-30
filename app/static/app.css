@@ -842,3 +842,159 @@ tbody tr:hover { background: #f5fafb; }
 .assessment-safety p {
   margin: 6px 0 0;
 }
+
+
+/* MediPredict AI - Milestone 4 */
+
+.report-action {
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid #cfe1e3;
+  border-radius: 9px;
+  background: #f0f7f8;
+}
+
+button.report-button {
+  width: 100%;
+  background: #087f82;
+  border-color: #087f82;
+  color: white;
+  font-weight: 700;
+  padding: 13px 9px;
+  white-space: normal;
+}
+
+.report-button:hover {
+  background: #065d63;
+  color: white;
+}
+
+.report-action .cap {
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+
+.history-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 8px;
+}
+
+.history-stats article {
+  min-width: 0;
+  padding: 17px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.history-stats span,
+.history-stats strong {
+  display: block;
+}
+
+.history-stats span {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.history-stats strong {
+  font-size: 25px;
+  color: var(--teal-dark);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+#stat-flagged { color: #a25313; }
+
+.history-scope {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin: 9px 0;
+}
+
+.history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 20px 0 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.history-controls div {
+  min-width: 0;
+  flex: 1 1 175px;
+}
+
+.history-controls label {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.history-controls select {
+  width: 100%;
+  background: white;
+}
+
+#btn-export-csv {
+  background: #087f82;
+  color: white;
+  border-color: #087f82;
+  padding: 12px 18px;
+}
+
+#btn-export-csv:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.history-flagged, .history-neutral {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.history-flagged {
+  background: #fff0dc;
+  color: #78490d;
+}
+
+.history-neutral {
+  background: #e4f2ef;
+  color: #065d63;
+}
+
+@media (max-width: 650px) {
+  .history-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .history-stats article {
+    padding: 12px;
+  }
+
+  .history-stats strong {
+    font-size: 20px;
+  }
+
+  .history-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .history-controls div {
+    flex: auto;
+  }
+}
