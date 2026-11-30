@@ -3,22 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Smart Healthcare Disease Prediction</title>
+  <title>MediPredict AI | Smart Healthcare</title>
+  <link rel="icon" type="image/svg+xml"
+        href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
 <body>
   <a class="skip" href="#predict-form">Skip to the form</a>
 
+  <header class="brandbar">
+    <div class="medipredict-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M5 21h8l4-11 6 21 5-10h7"
+                fill="none" stroke="currentColor"
+                stroke-width="3" stroke-linecap="round"
+                stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">MediPredict AI</div>
+        <div class="brand-subtitle">Healthcare Intelligence</div>
+      </div>
+    </div>
+    <div class="brand-right">
+      <span class="prototype-status">Academic Prototype</span>
+      <span>BT60 | IILM University</span>
+    </div>
+  </header>
+
   <header class="top">
+    <div class="breadcrumb">Workspace / Healthcare Overview</div>
     <h1>Smart Healthcare Disease Prediction</h1>
-    <p>Capstone project BT60, IILM University. Three machine-learning risk models served through one API.</p>
+    <p>Explainable machine learning for healthcare risk assessment.</p>
+
+    <div class="hero">
+      <div>
+        <div class="eyebrow">INTELLIGENT DECISION SUPPORT</div>
+        <h2>Predict. Explain. Understand.</h2>
+        <p>Multi-disease assessment with transparent model predictions,
+           screening thresholds and research-backed explanations.</p>
+        <a class="hero-link" href="#assessment">Start assessment &rarr;</a>
+      </div>
+      <svg class="hero-pulse" viewBox="0 0 260 100"
+           aria-hidden="true">
+        <path d="M0 55h55l15-22 20 46 24-70 24 83
+                 20-37h37l14-24 17 24h34"
+              fill="none" stroke="currentColor"
+              stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="overview-grid">
+      <article class="overview-card">
+        <span class="overview-label">Disease modules</span>
+        <strong>03</strong>
+        <small>Diabetes, heart and breast cancer</small>
+      </article>
+      <article class="overview-card">
+        <span class="overview-label">ML algorithms evaluated</span>
+        <strong>05</strong>
+        <small>Comparative machine learning research</small>
+      </article>
+      <article class="overview-card">
+        <span class="overview-label">Explainable AI</span>
+        <strong>Integrated</strong>
+        <small>Individual prediction explanations</small>
+      </article>
+      <article class="overview-card">
+        <span class="overview-label">Research evaluation</span>
+        <strong>Validated</strong>
+        <small>Held-out testing, not clinical validation</small>
+      </article>
+    </div>
   </header>
 
   <p class="disclaimer" role="note">{{ disclaimer }}</p>
 
+  <div class="section-heading" id="assessment">
+    <div>
+      <div class="eyebrow">PREDICTIVE HEALTHCARE</div>
+      <h2>Disease assessment workspace</h2>
+      <p>Select a disease module and enter clinical measurements.</p>
+    </div>
+    <a href="#history-title" class="history-link">Assessment history &darr;</a>
+  </div>
   <main class="layout">
     <nav class="modules" aria-label="Disease modules">
+      <div class="sidebar-caption">ASSESSMENT MODULES</div>
       <ul id="module-list"></ul>
+      <div class="sidebar-note">
+        <strong>Model transparency</strong>
+        <p>Each assessment includes evaluation metrics,
+           screening thresholds and local explanations.</p>
+      </div>
     </nav>
 
     <section class="workspace" aria-labelledby="module-title">
@@ -39,7 +117,7 @@
 
   <section class="history" aria-labelledby="history-title">
     <div class="history-head">
-      <h2 id="history-title">Recent predictions</h2>
+      <h2 id="history-title">Assessment history</h2>
       <button type="button" class="quiet" id="btn-history">Refresh</button>
     </div>
     <div class="table-wrap">
@@ -50,6 +128,12 @@
     </div>
     <p class="note" id="history-empty" hidden>No predictions yet. Results appear here after you run one.</p>
   </section>
+
+  <footer class="app-footer">
+    <strong>MediPredict AI</strong>
+    <span>Final Year Capstone Project | BT60 | IILM University</span>
+    <span>Educational use only. Not a medical diagnosis.</span>
+  </footer>
 
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
