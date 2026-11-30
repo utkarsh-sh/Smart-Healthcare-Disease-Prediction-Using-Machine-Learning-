@@ -21,7 +21,10 @@ import argparse
 import json
 import os
 import platform
-import resource
+try:
+    import resource
+except ImportError:
+    resource = None
 import time
 import warnings
 from datetime import datetime, timezone
@@ -349,7 +352,16 @@ def main() -> None:
                "diseases": {}}
     for k in keys:
         results["diseases"][k] = run_disease(k, fast=args.fast)
-    results["meta"]["peak_rss_mb_main_process"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    if resource is not None:
+        peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        divisor = 1024 ** 2 if platform.system() == "Darwin" else 1024
+        peak_rss_mb = peak_rss / divisor
+    else:
+        memory_info = psutil.Process(os.getpid()).memory_info()
+        peak_bytes = getattr(memory_info, "peak_wset", None)
+        peak_rss_mb = peak_bytes / (1024 ** 2) if peak_bytes is not None else None
+
+    results["meta"]["peak_rss_mb_main_process"] = peak_rss_mb
     results["meta"]["total_training_wall_s"] = time.perf_counter() - T0
 
     config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
