@@ -140,3 +140,56 @@ def test_mobile_layout_has_no_horizontal_overflow(browser, base_url):
     p.wait_for_selector(".risk-number")
     assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     p.close()
+
+
+
+def test_threshold_simulator_is_interactive(page):
+    predict_example(page, "diabetes")
+    page.locator(".threshold-lab summary").click()
+
+    slider = page.locator("#experimental-threshold")
+
+    slider.evaluate(
+        "(e) => { e.value = 0; e.dispatchEvent(new Event('input', {bubbles:true})); }"
+    )
+    assert "Would be flagged" in page.locator(
+        ".simulation-output"
+    ).inner_text()
+
+    slider.evaluate(
+        "(e) => { e.value = 100; e.dispatchEvent(new Event('input', {bubbles:true})); }"
+    )
+    assert "Would not be flagged" in page.locator(
+        ".simulation-output"
+    ).inner_text()
+
+
+def test_classification_and_screening_are_separate(page):
+    predict_example(page, "diabetes")
+
+    text = page.locator(".decision-grid").inner_text()
+
+    assert "MODEL CLASSIFICATION" in text
+    assert "OFFICIAL SCREENING" in text
+    assert "Negative class" in text
+    assert "Flagged for follow-up" in text
+
+
+def test_explanation_guide_is_available(page):
+    predict_example(page, "heart")
+
+    page.locator(".interpretation-guide summary").click()
+
+    assert "not causal effects" in page.locator(
+        ".interpretation-guide"
+    ).inner_text()
+
+
+def test_editing_input_clears_previous_result(page):
+    predict_example(page, "diabetes")
+
+    assert page.locator(".risk-number").count() == 1
+
+    page.fill("#f-Age", "35")
+
+    assert page.locator(".risk-number").count() == 0

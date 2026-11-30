@@ -667,3 +667,178 @@ tbody tr:hover { background: #f5fafb; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+
+/* MediPredict AI - Milestone 3 */
+.decision-support {
+  margin: 20px 0;
+  min-width: 0;
+}
+
+.score-ring {
+  width: 145px;
+  height: 145px;
+  padding: 11px;
+  margin: 20px auto;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--ring-color) var(--score),
+    #e3eaed 0
+  );
+  box-sizing: border-box;
+}
+
+.score-ring-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.score-ring-inner strong {
+  font-size: 29px;
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+
+.score-ring-inner small {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.decision-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.decision-card {
+  padding: 11px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.decision-card span,
+.decision-card strong,
+.decision-card small {
+  display: block;
+}
+
+.decision-card span {
+  font-size: 9px;
+  letter-spacing: .5px;
+  color: var(--ink-soft);
+}
+
+.decision-card strong {
+  font-size: 13px;
+  margin: 7px 0;
+  line-height: 1.4;
+}
+
+.decision-card small {
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+
+.screen-flagged { color: #a25313; }
+.screen-neutral { color: #065d63; }
+
+.threshold-lab,
+.interpretation-guide {
+  margin: 14px 0;
+  padding: 13px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.threshold-lab summary,
+.interpretation-guide summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+
+.threshold-lab p,
+.interpretation-guide p {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 10px 0;
+}
+
+.simulation-heading,
+.simulation-scale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.simulation-value {
+  font-size: 19px;
+  color: var(--teal-dark);
+}
+
+#experimental-threshold {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 10px 0;
+  box-sizing: border-box;
+  accent-color: #087f82;
+  cursor: pointer;
+}
+
+.simulation-scale {
+  color: var(--ink-soft);
+}
+
+.simulation-output {
+  display: block;
+  margin: 12px 0;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: #e8f3f1;
+}
+
+.simulation-output.sim-flagged {
+  background: #fff0dc;
+  color: #78490d;
+}
+
+.simulation-reset {
+  width: 100%;
+  font-size: 11px;
+  padding: 9px;
+}
+
+.assessment-safety {
+  background: #f0f5f8;
+  border-left: 3px solid #6b8798;
+  padding: 12px;
+  border-radius: 5px;
+  margin: 14px 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.assessment-safety strong {
+  font-size: 12px;
+}
+
+.assessment-safety p {
+  margin: 6px 0 0;
+}
