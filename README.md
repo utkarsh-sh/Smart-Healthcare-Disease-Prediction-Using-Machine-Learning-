@@ -1,71 +1,114 @@
-# BT60: Smart Healthcare Disease Prediction Using Machine Learning
+# MediPredict AI
 
-Capstone Phase III prototype, IILM University.
-Team: Utkarsh Kishor (CS-2341383), Ravi Raj (CS-2341382), Nand Kishor Kumar (CS-23411301), Krishna Kumar (CS-2341401).
+**Smart Healthcare Disease Prediction Using Machine Learning**
+BT60 · Final Year Capstone · IILM University · December 2026
 
-Three machine-learning risk models (diabetes, heart disease, breast cancer) trained with one shared,
-leak-free protocol and served through a validated REST API, a browser UI and an SQLite audit log.
+> Academic research prototype only. Model scores are not medical diagnoses or clinically validated personal risk estimates. A negative result does not rule out disease.
 
-> Educational prototype. Outputs are statistical risk estimates from public research datasets
-> and are **not** a medical diagnosis.
+## Overview
 
-## Quick start
+MediPredict AI brings three supervised learning modules into one local Flask application: diabetes, coronary heart disease and breast mass malignancy. It combines retrospective model evaluation with explainable assessments, separate screening and classification thresholds, and reproducible research artifacts.
 
-```bash
-pip install -r requirements.txt
-export PYTHONPATH=.                 # (Windows PowerShell: $env:PYTHONPATH = ".")
+## Highlights
 
-python -m src.train                 # ~4 min: trains all modules, writes models/ and reports/results.json
-python -m app.api                   # open http://127.0.0.1:5000
-python -m pytest --cov=src --cov=app   # full test suite
-python scripts/benchmark.py         # HTTP latency / throughput  -> reports/benchmark.json
-python scripts/make_figures.py      # figures                    -> reports/figures/fig_*.png
-python scripts/screenshots.py       # UI screenshots (needs `playwright install chromium`)
+- Three disease modules; five individual classifiers and a soft-voting ensemble compared.
+- Validated single and batch REST inference; model version and latency displayed.
+- Local feature-replacement explanations, training-range warnings and an experimental threshold simulator.
+- Printable assessment reports (browser Save as PDF), recent history filters and CSV export.
+- Research dashboard with eight metrics, confidence intervals where available, ROC curves, confusion matrices and seven research figures.
+- SQLite audit history and basic browser security headers.
+
+## Quick start (Windows PowerShell)
+
+```powershell
+git clone https://github.com/utkarsh-sh/Smart-Healthcare-Disease-Prediction-Using-Machine-Learning-.git
+cd Smart-Healthcare-Disease-Prediction-Using-Machine-Learning-
+py -3.13 -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m app.api
 ```
 
-## Layout
+Open http://127.0.0.1:5000/ . Use the supplied model artifacts; no retraining is required for the demo. Use a Python/scikit-learn environment matching the pinned dependencies. Only load trusted joblib files. If PowerShell activation is blocked, use `venv\Scripts\python.exe` directly.
 
-| Path | Purpose |
-| --- | --- |
-| `src/registry.py` | Single source of truth: feature specs, valid ranges, sentinel codes, loaders |
-| `src/transformers.py` | `SentinelToNaN`, kept inside the saved pipeline (no train/serve skew) |
-| `src/modeling.py`, `src/metrics.py` | Pipelines, model zoo, grids, ensemble; metrics, bootstrap CIs, screening threshold |
-| `src/train.py` | Complete experimental protocol and artefact export |
-| `src/predictor.py` | Validation, prediction, explanation, batch scoring |
-| `src/store.py` | SQLite audit log |
-| `app/` | Flask API (`api.py`), HTML/CSS/JS front end |
-| `tests/` | pytest suite (data, inference, API, storage, metrics, training smoke test) |
-| `scripts/` | benchmark, figures, screenshots, result tables, scenario check, run comparison, ensemble profile |
-| `data/raw/` | Source CSVs (Pima diabetes, UCI Cleveland heart); breast cancer ships with scikit-learn |
-| `models/`, `reports/` | Trained artefacts, results, figures |
-| `docs/DATA_CODEBOOK.md` | Dataset notes and the defects found in them |
-
-## Experimental protocol (same for every disease)
-
-1. Stratified 80/20 split, seed 42; the 20% hold-out is used only after the model is chosen (no decision depends on it).
-2. Baseline: majority class + 5 models, 5-fold CV x 3 repeats.
-3. Tuning: `GridSearchCV` (5-fold, ROC-AUC).
-4. Selection on different CV folds (seed 7), including a soft-voting ensemble; ties within 0.002 AUC go to the simpler model.
-5. Hold-out evaluation with bootstrap 95% CIs, a screening threshold (>= 90% out-of-fold recall), permutation importance.
-6. Stability over 10 further random splits, plus preprocessing ablations.
-
-## API
-
-| Route | Description |
-| --- | --- |
-| `GET /api/health` | Liveness, loaded modules, database state |
-| `GET /api/diseases`, `GET /api/diseases/<key>` | Feature specs, thresholds, metrics, typical examples |
-| `POST /api/predict/<key>` | One prediction + top contributing factors (`?explain=false` to skip) |
-| `POST /api/predict/<key>/batch` | Up to 500 rows, per-row errors |
-| `GET /api/history` | Recent predictions from SQLite |
-
-```bash
-curl -s -X POST http://127.0.0.1:5000/api/predict/diabetes \
-  -H "Content-Type: application/json" \
-  -d '{"Pregnancies":4,"Glucose":148,"BloodPressure":60,"SkinThickness":27,"Insulin":318,"BMI":30.9,"DiabetesPedigreeFunction":0.15,"Age":29}'
+```powershell
+python -m playwright install chromium
+python -m pytest -q
 ```
 
-## Adding another disease
+Optional research reproduction: `python -m src.train` regenerates trained artifacts; run only in a separate copy, not on the frozen submission. `python scripts/make_figures.py` regenerates research figures, and the enhanced static research JSON/figures must be synchronized if the experiments change.
 
-Add a `DiseaseSpec` to `src/registry.py` (features, ranges, loader), run `python -m src.train --only <key>`.
-The API, validation and UI pick it up automatically.
+## Recorded held-out results (decision threshold 0.5)
+
+| Disease | Selected model | Test n | Accuracy | Precision | Recall | Specificity | F1 | ROC-AUC | MCC | Brier |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Diabetes | Soft-Voting Ensemble | 154 | 69.5% | 57.8% | 48.1% | 81.0% | 52.5% | 0.810 | 0.306 | 0.170 |
+| Heart disease | SVM (RBF) | 61 | 85.2% | 88.0% | 78.6% | 90.9% | 83.0% | 0.911 | 0.704 | 0.116 |
+| Breast cancer | SVM (RBF) | 114 | 97.4% | 97.6% | 95.2% | 98.6% | 96.4% | 0.989 | 0.943 | 0.031 |
+
+Diabetes screening at 0.262 raises held-out recall from 48.1% to 88.9%, reducing false negatives from 28 to 6 while increasing false positives from 19 to 40. This is a threshold trade-off, not an improvement in model discrimination or clinical validation.
+
+## Research protocol
+
+Stratified 80/20 split (seed 42); 5-fold × 3 repeated baseline CV; five-fold ROC-AUC grid search; separate selection folds (seed 7); simpler model preferred for near ties within 0.002 AUC. Evaluate on the sealed hold-out, with 1,000 bootstrap resamples for selected confidence intervals. Screening threshold targets at least 90% out-of-fold training recall. Ten alternative splits, preprocessing ablations and permutation importance provide additional analysis.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Public datasets] --> B[Offline training]
+  B --> C[Saved pipelines and metadata]
+  B --> R[Research JSON and figures]
+  C --> D[Prediction service]
+  U[Browser dashboard] <--> F[Flask API]
+  F <--> D
+  F <--> S[(SQLite history)]
+  R --> U
+```
+
+## REST API
+
+| Method and route | Function |
+|---|---|
+| GET / | Dashboard |
+| GET /api/health | Loaded modules and database status |
+| GET /api/diseases | Metadata and examples |
+| GET /api/diseases/<key> | Single disease metadata |
+| POST /api/predict/<key> | Single prediction, explanation and audit log |
+| POST /api/predict/<key>/batch | Up to 500 records; per-row validation errors |
+| GET /api/history?limit=10 | Recent assessments |
+
+Keys: `diabetes`, `heart`, `breast`. Example (PowerShell):
+
+```powershell
+$body = @{Pregnancies=4; Glucose=148; BloodPressure=60; SkinThickness=27; Insulin=318; BMI=30.9; DiabetesPedigreeFunction=0.15; Age=29} | ConvertTo-Json
+Invoke-RestMethod -Uri http://127.0.0.1:5000/api/predict/diabetes -Method Post -ContentType application/json -Body $body
+```
+
+## Repository layout
+
+| Path | Responsibility |
+|---|---|
+| `src/registry.py`, `src/transformers.py` | Feature schemas, loaders, missing-value handling |
+| `src/modeling.py`, `src/metrics.py`, `src/train.py` | Training, evaluation, model selection |
+| `src/predictor.py`, `src/store.py` | Inference, local explanations, SQLite history |
+| `app/` | Flask API, security module, web UI and research assets |
+| `models/` | Saved pipelines and metadata |
+| `data/raw/` | Source CSV files |
+| `reports/` | Research artifacts and software quality evidence |
+| `tests/` | Unit, integration, training smoke and browser tests |
+| `docs/DATA_CODEBOOK.md` | Dataset provenance and known coding defects |
+
+## Final technical verification
+
+Main application commit: `c9ecfcd` (30 November 2026). 130 tests passed, including 21 browser tests and eight security-header unit tests; final main run took 225.51 seconds. Earlier coverage run recorded 93% Python statement coverage (634/683). Local read-only HTTP benchmark: 120/120 successful requests, overall mean 14.78 ms, all four endpoint P95 values below 30 ms. These are observed local results, not production guarantees.
+
+Evidence: `reports/final_test_results.xml`, `reports/final_coverage.json`, `reports/final_http_benchmark.json`, `reports/tables.md`.
+
+## Limitations and responsible use
+
+Pima cohort is demographically restricted; Cleveland data is small and has category-code and label-polarity concerns; WDBC requires derived FNA cell-nucleus measurements, not raw images or symptoms. Local feature effects are not causal or SHAP values. No external clinical validation, authentication or regulatory compliance is established. The SQLite log stores submitted feature values even though no direct patient identifiers are collected. Use only demonstration data, never real patient information, and keep the service local. Do not publish the local database or assessment exports.
+
+## Team and attribution
+
+BT60, IILM University. Team: Utkarsh Kishor, Ravi Raj, Nand Kishor Kumar, Krishna Kumar (as listed in the original repository README). Dataset and model provenance: see `docs/DATA_CODEBOOK.md`, the Pima Indians Diabetes dataset (UCI/NIDDK), UCI Cleveland Heart Disease dataset, and Wisconsin Diagnostic Breast Cancer via scikit-learn. No new license is asserted here.
