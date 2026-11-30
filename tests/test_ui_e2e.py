@@ -267,3 +267,64 @@ def test_filtered_history_csv_download(page):
 
     assert rows
     assert all(row["Disease"] == "Heart Disease" for row in rows)
+
+
+
+def test_research_dashboard_loads(page):
+    page.wait_for_selector("#research-content", state="visible")
+
+    assert page.locator("#research-model").inner_text() == (
+        "Soft-Voting Ensemble"
+    )
+
+    assert page.locator("#research-metrics article").count() == 8
+    assert page.locator("#research-train").inner_text() == "614"
+    assert page.locator("#research-test").inner_text() == "154"
+
+
+def test_research_disease_switching(page):
+    page.wait_for_selector("#research-content", state="visible")
+
+    page.select_option("#research-disease", "breast")
+
+    assert page.locator("#research-model").inner_text() == "SVM (RBF)"
+    assert page.locator("#research-train").inner_text() == "455"
+
+    assert "97.4%" in page.locator(
+        "#research-metrics"
+    ).inner_text()
+
+    page.select_option("#research-disease", "heart")
+
+    assert page.locator("#research-test").inner_text() == "61"
+
+
+def test_research_screening_tradeoff(page):
+    page.wait_for_selector("#research-content", state="visible")
+
+    page.select_option("#research-disease", "diabetes")
+
+    text = page.locator("#research-screening").inner_text()
+
+    assert "48.1%" in text
+    assert "88.9%" in text
+    assert "81.0%" in text
+    assert "60.0%" in text
+
+    assert page.locator("#research-roc svg polyline").count() == 1
+    assert page.locator(".confusion-grid > div").count() == 4
+
+
+def test_research_figures_are_available(page):
+    page.wait_for_selector("#research-content", state="visible")
+
+    page.locator(".research-gallery-container summary").click()
+
+    figures = page.locator(".research-figure img")
+
+    assert figures.count() == 7
+
+    for figure in figures.all():
+        image_url = figure.evaluate("(img) => img.src")
+        response = page.request.get(image_url)
+        assert response.status == 200

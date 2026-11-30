@@ -27,6 +27,7 @@
       </div>
     </div>
     <div class="brand-right">
+      <a href="#research-dashboard" class="research-nav">Model Analytics</a>
       <span class="prototype-status">Academic Prototype</span>
       <span>BT60 | IILM University</span>
     </div>
@@ -177,6 +178,193 @@
     </div>
     <p class="note" id="history-empty" hidden>No predictions yet. Results appear here after you run one.</p>
   </section>
+
+
+<section class="research-dashboard" id="research-dashboard">
+  <div class="research-header">
+    <div>
+      <div class="eyebrow">SCIENTIFIC EVALUATION</div>
+      <h2>Research and Model Analytics</h2>
+      <p>Experimental results from the original machine learning
+         training and evaluation pipeline.</p>
+    </div>
+    <label class="research-select">
+      Disease module
+      <select id="research-disease">
+        <option value="diabetes">Diabetes</option>
+        <option value="heart">Heart Disease</option>
+        <option value="breast">Breast Cancer</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="research-status" role="status">
+    Loading research results...
+  </div>
+
+  <div id="research-content" hidden>
+    <div class="research-summary">
+      <div>
+        <small>Selected model</small>
+        <strong id="research-model"></strong>
+      </div>
+      <div>
+        <small>Training records</small>
+        <strong id="research-train"></strong>
+      </div>
+      <div>
+        <small>Held-out records</small>
+        <strong id="research-test"></strong>
+      </div>
+    </div>
+
+    <h3>Held-out classification performance</h3>
+    <p class="research-caption">
+      Metrics at the original 50% decision threshold.
+    </p>
+    <div id="research-metrics" class="research-metrics"></div>
+
+    <div class="research-columns">
+      <article class="research-panel">
+        <h3>Model selection comparison</h3>
+        <p class="research-caption">
+          Mean ROC-AUC on training cross-validation folds.
+          This is separate from held-out test performance.
+        </p>
+        <div id="research-comparison"></div>
+      </article>
+
+      <article class="research-panel">
+        <h3>Receiver Operating Characteristic</h3>
+        <p class="research-caption">
+          ROC curve on the held-out dataset.
+        </p>
+        <div id="research-roc"></div>
+      </article>
+    </div>
+
+    <div class="research-columns">
+      <article class="research-panel">
+        <h3>Confusion matrix</h3>
+        <p class="research-caption">
+          Actual versus predicted labels at the 50% threshold.
+        </p>
+        <div id="research-confusion"></div>
+      </article>
+
+      <article class="research-panel">
+        <h3>Screening threshold analysis</h3>
+        <p class="research-caption">
+          Sensitivity and specificity trade-offs.
+        </p>
+        <div id="research-screening"></div>
+      </article>
+    </div>
+
+    <article class="research-panel">
+      <h3>Dataset and experimental protocol</h3>
+      <div id="research-dataset"></div>
+    </article>
+
+    <details class="research-gallery-container">
+      <summary>Explore complete research figures</summary>
+      <div class="research-gallery">
+
+    <article class="research-figure">
+      <h3>System architecture</h3>
+      <a href="{{ url_for('static', filename='research_figures/fig_01_architecture.png') }}"
+         target="_blank" rel="noopener">
+        <img loading="lazy"
+             src="{{ url_for('static', filename='research_figures/fig_01_architecture.png') }}"
+             alt="System architecture">
+      </a>
+      <small>Click the figure to open its full-resolution version.</small>
+    </article>
+
+    <article class="research-figure">
+      <h3>Research methodology</h3>
+      <a href="{{ url_for('static', filename='research_figures/fig_02_protocol.png') }}"
+         target="_blank" rel="noopener">
+        <img loading="lazy"
+             src="{{ url_for('static', filename='research_figures/fig_02_protocol.png') }}"
+             alt="Research methodology">
+      </a>
+      <small>Click the figure to open its full-resolution version.</small>
+    </article>
+
+    <article class="research-figure">
+      <h3>Model comparison</h3>
+      <a href="{{ url_for('static', filename='research_figures/fig_03_model_comparison.png') }}"
+         target="_blank" rel="noopener">
+        <img loading="lazy"
+             src="{{ url_for('static', filename='research_figures/fig_03_model_comparison.png') }}"
+             alt="Model comparison">
+      </a>
+      <small>Click the figure to open its full-resolution version.</small>
+    </article>
+
+    <article class="research-figure">
+      <h3>ROC curves</h3>
+      <a href="{{ url_for('static', filename='research_figures/fig_04_roc.png') }}"
+         target="_blank" rel="noopener">
+        <img loading="lazy"
+             src="{{ url_for('static', filename='research_figures/fig_04_roc.png') }}"
+             alt="ROC curves">
+      </a>
+      <small>Click the figure to open its full-resolution version.</small>
+    </article>
+
+    <article class="research-figure">
+      <h3>Confusion matrices</h3>
+      <a href="{{ url_for('static', filename='research_figures/fig_05_confusion.png') }}"
+         target="_blank" rel="noopener">
+        <img loading="lazy"
+             src="{{ url_for('static', filename='research_figures/fig_05_confusion.png') }}"
+             alt="Confusion matrices">
+      </a>
+      <small>Click the figure to open its full-resolution version.</small>
+    </article>
+
+    <article class="research-figure">
+      <h3>Permutation feature importance</h3>
+      <a href="{{ url_for('static', filename='research_figures/fig_06_importance.png') }}"
+         target="_blank" rel="noopener">
+        <img loading="lazy"
+             src="{{ url_for('static', filename='research_figures/fig_06_importance.png') }}"
+             alt="Permutation feature importance">
+      </a>
+      <small>Click the figure to open its full-resolution version.</small>
+    </article>
+
+    <article class="research-figure">
+      <h3>Model stability analysis</h3>
+      <a href="{{ url_for('static', filename='research_figures/fig_07_stability.png') }}"
+         target="_blank" rel="noopener">
+        <img loading="lazy"
+             src="{{ url_for('static', filename='research_figures/fig_07_stability.png') }}"
+             alt="Model stability analysis">
+      </a>
+      <small>Click the figure to open its full-resolution version.</small>
+    </article>
+
+      </div>
+    </details>
+
+    <div class="research-notice">
+      <strong>Research limitations</strong>
+      <p>These results describe retrospective evaluation on public
+         datasets. They do not establish clinical effectiveness,
+         prospective accuracy or generalizability to new hospitals.</p>
+      <p>Model selection, held-out evaluation and screening
+         threshold evaluation are reported separately.</p>
+    </div>
+  </div>
+</section>
+
+<script defer
+        src="{{ url_for('static', filename='research.js') }}"
+        data-results="{{ url_for('static', filename='research_data.json') }}"
+        id="research-script"></script>
 
   <footer class="app-footer">
     <strong>MediPredict AI</strong>
