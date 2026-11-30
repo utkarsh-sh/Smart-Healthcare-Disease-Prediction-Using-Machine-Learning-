@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-11-30T13:25:18.330656+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python_version": "3.13.14",
+  "method": "Sequential local HTTP requests",
+  "requests_per_endpoint": 30,
+  "warmup_requests_per_endpoint": 1,
+  "results": {
+    "Homepage": {
+      "endpoint": "/",
+      "requests": 30,
+      "successful": 30,
+      "failed": 0,
+      "mean_ms": 15.96,
+      "median_ms": 15.36,
+      "min_ms": 2.86,
+      "max_ms": 28.83,
+      "p95_ms": 28.78
+    },
+    "Disease metadata": {
+      "endpoint": "/api/diseases",
+      "requests": 30,
+      "successful": 30,
+      "failed": 0,
+      "mean_ms": 10.14,
+      "median_ms": 6.18,
+      "min_ms": 3.04,
+      "max_ms": 23.12,
+      "p95_ms": 22.24
+    },
+    "Assessment history": {
+      "endpoint": "/api/history?limit=10",
+      "requests": 30,
+      "successful": 30,
+      "failed": 0,
+      "mean_ms": 15.79,
+      "median_ms": 14.23,
+      "min_ms": 3.61,
+      "max_ms": 28.57,
+      "p95_ms": 27.15
+    },
+    "Research analytics data": {
+      "endpoint": "/static/research_data.json",
+      "requests": 30,
+      "successful": 30,
+      "failed": 0,
+      "mean_ms": 17.24,
+      "median_ms": 15.01,
+      "min_ms": 11.2,
+      "max_ms": 27.0,
+      "p95_ms": 25.71
+    }
+  }
+}

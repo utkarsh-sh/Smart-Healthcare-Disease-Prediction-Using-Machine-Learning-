@@ -26,6 +26,10 @@ MAX_BATCH = 500
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"),
                 static_folder=str(Path(__file__).parent / "static"))
+
+    # MEDIPREDICT_MILESTONE6
+    from app.security import install_security_headers
+    install_security_headers(app)
     app.config.update(DB_PATH=str(config.DB_PATH), MODELS_DIR=str(config.MODELS_DIR),
                       MAX_CONTENT_LENGTH=1_000_000, LOG_PREDICTIONS=True)
     if test_config:
